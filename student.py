@@ -1155,11 +1155,9 @@ elif page == "🤖 AI Career Assistant":
         "and career options gurinchi adagandi."
     )
 
-    # Chat messages ni session lo gurthupettukuntundi
     if "career_chat_history" not in st.session_state:
         st.session_state.career_chat_history = []
 
-    # Paatha messages chupistundi
     for message in st.session_state.career_chat_history:
         with st.chat_message(message["role"]):
             st.write(message["content"])
@@ -1174,10 +1172,8 @@ elif page == "🤖 AI Career Assistant":
         with st.chat_message("user"):
             st.write(question)
 
-        # Key miss ayina app crash avvakunda handle chestundi
         try:
             api_key = st.secrets["GEMINI_API_KEY"]
-
             client = genai.Client(api_key=api_key)
 
             chat_text = ""
@@ -1199,12 +1195,11 @@ Answer the student's latest question clearly.
 
             with st.chat_message("assistant"):
                 with st.spinner("Answer prepare chesthondi..."):
-                    response = client.models.generate_content(
-                        model="gemini-2.5-flash",
-                        contents=prompt
+                    response = client.interactions.create(
+                        model="gemini-3.5-flash-lite",
+                        input=prompt
                     )
-
-                    answer = response.text or "Samadhanam generate avvaledu."
+                    answer = response.output_text or "Samadhanam generate avvaledu."
                     st.write(answer)
 
             st.session_state.career_chat_history.append(
@@ -1212,14 +1207,10 @@ Answer the student's latest question clearly.
             )
 
         except KeyError:
-            st.error("GEMINI_API_KEY set cheyyaledu. Step 3 follow avvandi.")
+            st.error("GEMINI_API_KEY Streamlit Cloud Secrets lo set cheyyandi.")
 
         except Exception as e:
             st.error(f"Gemini chatbot error: {e}")
-
-
-
-
 
 
 
