@@ -1219,41 +1219,14 @@ Answer the student's latest question clearly.
 
 elif page == "📈 Power BI Dashboard":
 
-    st.header(
-        "📈 Power BI Dashboard"
-    )
+    st.header("📈 Power BI Dashboard")
 
+    pdf_path = Path(__file__).parent / "powerbi_dashboard.pdf"
 
-    st.write(
-        "Paste your Power BI dashboard URL below."
-    )
-
-
-    powerbi_url = "IKKADA_MEE_POWERBI_EMBED_LINK_PASTE_CHEYANDI"
-
-
-    if powerbi_url:
-
-        st.markdown(
-            f"""
-            <iframe
-                width="100%"
-                height="700"
-                src="{powerbi_url}"
-                frameborder="0"
-                allowFullScreen="true">
-            </iframe>
-            """,
-            unsafe_allow_html=True
-        )
-
+    if pdf_path.exists():
+        st.pdf(pdf_path)
     else:
-
-        st.info(
-            "Enter your Power BI dashboard URL."
-        )
-
-
+        st.error("powerbi_dashboard.pdf file is in same folder.")
 
 # FOOTER
 
