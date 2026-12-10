@@ -1214,20 +1214,6 @@ Answer the student's latest question clearly.
 
 
 
-# POWER BI
-
-
-elif page == "📈 Power BI Dashboard":
-
-    st.header("📈 Power BI Dashboard")
-
-    pdf_path = Path(__file__).parent / "powerbi_dashboard.pdf"
-
-    if pdf_path.exists():
-        st.pdf(pdf_path)
-    else:
-        st.error("powerbi_dashboard.pdf file is in same folder.")
-
 # FOOTER
 
 st.sidebar.divider()
