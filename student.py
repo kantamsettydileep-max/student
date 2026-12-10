@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
-import requests
+from google import genai
 from pathlib import Path
 import html
 from sklearn.model_selection import train_test_split
@@ -1147,116 +1147,79 @@ elif page == "📋 Prediction History":
 
 # AI CAREER ASSISTANT
 
-
 elif page == "🤖 AI Career Assistant":
 
-    st.header(
-        "🤖 AI Student Career Assistant"
-    )
-
-
+    st.header("🤖 AI Student Career Assistant")
     st.write(
-        "Ask questions about placement, "
-        "interviews, skills, projects and careers."
+        "Placement, interviews, skills, projects, resume, "
+        "and career options gurinchi adagandi."
     )
 
-    st.info(
-        "Make sure Ollama is running and the llama3.2 model is installed."
-    )
+    # Chat messages ni session lo gurthupettukuntundi
+    if "career_chat_history" not in st.session_state:
+        st.session_state.career_chat_history = []
 
+    # Paatha messages chupistundi
+    for message in st.session_state.career_chat_history:
+        with st.chat_message(message["role"]):
+            st.write(message["content"])
 
-    question = st.chat_input(
-        "Ask your career question..."
-    )
-
+    question = st.chat_input("Mee career question adagandi...")
 
     if question:
+        st.session_state.career_chat_history.append(
+            {"role": "user", "content": question}
+        )
 
-        st.chat_message(
-            "user"
-        ).write(question)
+        with st.chat_message("user"):
+            st.write(question)
 
+        # Key miss ayina app crash avvakunda handle chestundi
+        try:
+            api_key = st.secrets["GEMINI_API_KEY"]
 
-        prompt = f"""
+            client = genai.Client(api_key=api_key)
+
+            chat_text = ""
+            for message in st.session_state.career_chat_history[-10:]:
+                speaker = "Student" if message["role"] == "user" else "Assistant"
+                chat_text += f"{speaker}: {message['content']}\n"
+
+            prompt = f"""
 You are a helpful student career assistant.
+Give simple, practical answers for college students.
+Help with placement preparation, Python, SQL, data analysis,
+projects, resumes, interviews, communication, and aptitude.
 
-Give simple, practical and easy-to-understand answers
-for diploma and college students.
+Conversation:
+{chat_text}
 
-Help with:
-- Placement preparation
-- Python
-- SQL
-- Machine Learning
-- Data Analysis
-- Projects
-- Resume
-- Interviews
-- Communication skills
-- Aptitude
-
-User question:
-
-{question}
+Answer the student's latest question clearly.
 """
 
+            with st.chat_message("assistant"):
+                with st.spinner("Answer prepare chesthondi..."):
+                    response = client.models.generate_content(
+                        model="gemini-2.5-flash",
+                        contents=prompt
+                    )
 
-        try:
+                    answer = response.text or "Samadhanam generate avvaledu."
+                    st.write(answer)
 
-            response = requests.post(
-                "http://localhost:11434/api/generate",
-                json={
-                    "model": "llama3.2",
-                    "prompt": prompt,
-                    "stream": False
-                },
-                timeout=60
+            st.session_state.career_chat_history.append(
+                {"role": "assistant", "content": answer}
             )
 
-
-            if response.status_code == 200:
-
-                answer = response.json().get(
-                    "response",
-                    "No answer received from Ollama."
-                )
-
-
-                st.chat_message(
-                    "assistant"
-                ).write(answer)
-
-            else:
-
-                st.error(
-                    f"Ollama returned an error. Status code: {response.status_code}"
-                )
-
-                st.info(
-                    "Run: ollama list and check whether llama3.2 is installed."
-                )
-
-        except requests.exceptions.ConnectionError:
-
-            st.error(
-                "Ollama is not running."
-            )
-
-            st.info(
-                "Open Ollama first, then run this Streamlit application again."
-            )
-
-        except requests.exceptions.Timeout:
-
-            st.error(
-                "Ollama took too long to respond."
-            )
+        except KeyError:
+            st.error("GEMINI_API_KEY set cheyyaledu. Step 3 follow avvandi.")
 
         except Exception as e:
+            st.error(f"Gemini chatbot error: {e}")
 
-            st.error(
-                f"AI Assistant Error: {e}"
-            )
+
+
+
 
 
 
