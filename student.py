@@ -1229,9 +1229,7 @@ elif page == "📈 Power BI Dashboard":
     )
 
 
-    powerbi_url = st.text_input(
-        "Power BI Dashboard URL"
-    )
+    powerbi_url = "IKKADA_MEE_POWERBI_EMBED_LINK_PASTE_CHEYANDI"
 
 
     if powerbi_url:
