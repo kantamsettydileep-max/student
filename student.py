@@ -133,8 +133,7 @@ page = st.sidebar.radio(
         "🤖 Model Comparison",
         "🔍 Feature Importance",
         "📋 Prediction History",
-        "🤖 AI Career Assistant",
-        "📈 Power BI Dashboard"
+        "🤖 AI Career Assistant" 
     ]
 )
 
