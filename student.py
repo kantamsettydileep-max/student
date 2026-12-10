@@ -103,7 +103,7 @@ uploaded_file = st.sidebar.file_uploader(
     type=["csv", "xlsx"]
 )
 
-default_file = "D:\student_placement\student_placement_1000_rows.csv"
+default_file = Path(__file__).parent / "student_placement_1000_rows.csv"
 
 try:
     if uploaded_file is not None:
